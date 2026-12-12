@@ -1,0 +1,26 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
+
+from app.core.config import Settings, get_settings
+from app.db.session import SessionDep
+
+api_router = APIRouter(prefix="/api/v1")
+
+
+@api_router.get("/health", tags=["health"])
+async def health(settings: Settings = Depends(get_settings)) -> dict[str, str]:
+    return {"status": "ok", "app": settings.APP_NAME}
+
+
+@api_router.get("/health/db", tags=["health"])
+async def health_db(session: SessionDep) -> dict[str, str]:
+    version = (await session.execute(text("SELECT version();"))).scalar_one()
+    ext = await session.execute(
+        text("SELECT extname FROM pg_extension WHERE extname = 'vector';")
+    )
+    has_vector = ext.scalar_one_or_none() is not None
+    return {
+        "database": "connected",
+        "version": version,
+        "has_vector": "yes" if has_vector else "no",
+    }
