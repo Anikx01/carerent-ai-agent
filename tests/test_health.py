@@ -15,3 +15,10 @@ async def test_health_db_endpoint(client: AsyncClient) -> None:
     body = resp.json()
     assert body["database"] == "connected"
     assert body["has_vector"] == "yes"
+
+
+async def test_root_serves_frontend_ui(client: AsyncClient) -> None:
+    resp = await client.get("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+    assert "CareRent Dhaka" in resp.text
