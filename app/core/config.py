@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: SecretStr | None = None
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
     EMBEDDING_DIMENSIONS: int = 768
+    GEMINI_API_KEY: SecretStr | None = None
+    GEMINI_CHAT_MODEL: str = "gemini-helium"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_DIMENSIONS: int = 768
 
     @property
     def DATABASE_URL(self) -> URL:

@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from app.core.config import Settings, get_settings
 from app.db.session import SessionDep
+from app.modules.chat.router import chat_router
 from app.modules.diagnostics.router import diagnostics_router
 from app.modules.equipment.router import equipment_router
 from app.modules.knowledge.router import knowledge_router
@@ -16,6 +17,7 @@ api_router.include_router(equipment_router)
 api_router.include_router(diagnostics_router)
 api_router.include_router(requests_router)
 api_router.include_router(knowledge_router)
+api_router.include_router(chat_router)
 
 
 @api_router.get("/health", tags=["health"])
