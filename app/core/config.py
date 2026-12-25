@@ -2,7 +2,7 @@ from functools import lru_cache
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 
 
 class Settings(BaseSettings):
@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
+    DATABASE_URL_RAW: str | None = Field(default=None, validation_alias="DATABASE_URL")
     DB_HOST: str = "localhost"
     DB_PORT: int = 5433
     DB_USER: str = "postgres"
@@ -28,15 +29,19 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_MINUTES: int = 60
 
     GEMINI_API_KEY: SecretStr | None = None
-    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
-    EMBEDDING_DIMENSIONS: int = 768
-    GEMINI_API_KEY: SecretStr | None = None
-    GEMINI_CHAT_MODEL: str = "gemini-helium"
+    GEMINI_CHAT_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
     EMBEDDING_DIMENSIONS: int = 768
 
     @property
     def DATABASE_URL(self) -> URL:
+        if self.DATABASE_URL_RAW:
+            raw = self.DATABASE_URL_RAW.strip()
+            if raw.startswith("postgres://"):
+                raw = raw.replace("postgres://", "postgresql+asyncpg://", 1)
+            elif raw.startswith("postgresql://"):
+                raw = raw.replace("postgresql://", "postgresql+asyncpg://", 1)
+            return make_url(raw)
         return URL.create(
             drivername="postgresql+asyncpg",
             username=self.DB_USER,
