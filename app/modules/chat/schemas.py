@@ -28,4 +28,5 @@ class ChatResponse(BaseModel):
     answer: str
     model: str
     grounded: bool
-    sources: list[ChatSourceCitation]
+    tools_used: list[str] = Field(default_factory=list)
+    sources: list[ChatSourceCitation] = Field(default_factory=list)
