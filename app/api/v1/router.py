@@ -5,6 +5,7 @@ from app.core.config import Settings, get_settings
 from app.db.session import SessionDep
 from app.modules.diagnostics.router import diagnostics_router
 from app.modules.equipment.router import equipment_router
+from app.modules.requests.router import requests_router
 from app.modules.users.router import auth_router, users_router
 
 api_router = APIRouter(prefix="/api/v1")
@@ -12,6 +13,7 @@ api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(equipment_router)
 api_router.include_router(diagnostics_router)
+api_router.include_router(requests_router)
 
 
 @api_router.get("/health", tags=["health"])
